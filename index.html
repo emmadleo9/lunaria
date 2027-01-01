@@ -353,6 +353,19 @@ body{padding-bottom:112px}
 .track-row .t-artist{display:block;font-size:.78rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .track-row .t-state{flex:none;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue-light);opacity:0}
 .track-row.is-current .t-state{opacity:1}
+.music-panel{
+  position:fixed;left:0;right:0;bottom:88px;z-index:9981;
+  max-height:min(60vh,520px);display:flex;flex-direction:column;
+  background:rgba(5,7,13,.98);border-top:1px solid var(--blue);
+  box-shadow:0 -12px 40px rgba(59,130,246,.4);
+}
+.music-panel[hidden]{display:none}
+.music-panel-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 16px;border-bottom:1px solid rgba(59,130,246,.35);
+}
+.music-panel-head .mp-name{font-size:1.25rem}
+#mp-track-list{overflow-y:auto;padding:10px;gap:8px}
 .mini-player{
   position:fixed;left:0;right:0;bottom:0;z-index:9980;
   background:rgba(5,7,13,.97);border-top:1px solid var(--blue);
@@ -893,17 +906,26 @@ try{if(sessionStorage.getItem('lunaria_unlocked_v2')==='1'){document.getElementB
 
 <audio id="lunaria-audio" preload="auto"></audio>
 <audio id="lunaria-audio-next" preload="none" aria-hidden="true"></audio>
+<div class="music-panel" id="mp-playlist" hidden aria-label="Playlist">
+  <div class="music-panel-head">
+    <span class="mp-name">Lunaria's playlist</span>
+    <button type="button" class="mp-btn" id="mp-close-playlist" aria-label="Close playlist">×</button>
+  </div>
+  <div class="playlist" id="mp-track-list"></div>
+</div>
+
 <div class="mini-player" id="mini-player" aria-label="Music player">
   <input type="range" class="mp-progress" id="mp-progress" min="0" max="1000" value="0" aria-label="Seek">
   <div class="mp-controls">
     <button type="button" class="mp-btn" id="mp-prev" aria-label="Previous track">⏮</button>
     <button type="button" class="mp-btn" id="mp-play" aria-label="Play or pause">▶</button>
     <div class="mp-title">
-      <span class="mp-name" id="mp-name">Mixtape #2</span>
-      <span class="mp-artist" id="mp-artist">Stray Kids</span>
+      <span class="mp-name" id="mp-name">Loading Lunaria's playlist…</span>
+      <span class="mp-artist" id="mp-artist"></span>
     </div>
     <button type="button" class="mp-btn" id="mp-next" aria-label="Next track">⏭</button>
-    <button type="button" class="mp-btn" id="mp-shuffle" aria-label="Shuffle" aria-pressed="false">🔀</button>
+    <button type="button" class="mp-btn" id="mp-playlist-toggle" aria-label="Open playlist" aria-expanded="false">♫</button>
+    <button type="button" class="mp-btn" id="mp-shuffle" aria-label="Shuffle" aria-pressed="true">🔀</button>
     <button type="button" class="mp-btn" id="mp-mute" aria-label="Mute or unmute" aria-pressed="false">🔊</button>
     <input type="range" class="mp-volume" id="mp-volume" min="0" max="100" value="100" aria-label="Volume">
   </div>
@@ -1812,7 +1834,7 @@ var quotes = [
     { title: "Tu Mera Nahi Nescafe Basement", artist: "Rizwan Anwar", src: "assets/music/23%20-%20Rizwan%20Anwar%20-%20Tu%20Mera%20Nahi%20Nescafe%20Basement.mp3" },
     { title: "O'Meri Laila - Radio Version", artist: "Joi Barua", src: "assets/music/24%20-%20Joi%20Barua%20-%20O%27Meri%20Laila%20-%20Radio%20Version.mp3" }
   ];
-  var SETTINGS_KEY = 'lunaria_player_v2';
+  var SETTINGS_KEY = 'lunaria_player_v3';
   var audio = document.getElementById('lunaria-audio');
   var nextAudio = document.getElementById('lunaria-audio-next');
   var playBtn = document.getElementById('mp-play');
@@ -1824,7 +1846,25 @@ var quotes = [
   var volumeEl = document.getElementById('mp-volume');
   var nameEl = document.getElementById('mp-name');
   var artistEl = document.getElementById('mp-artist');
-  var rows = Array.prototype.slice.call(document.querySelectorAll('.track-row'));
+  var playlistEl = document.getElementById('mp-playlist');
+  var trackList = document.getElementById('mp-track-list');
+  var playlistToggle = document.getElementById('mp-playlist-toggle');
+  var closePlaylist = document.getElementById('mp-close-playlist');
+  var rows = [];
+  if (trackList) {
+    TRACKS.forEach(function(t, i){
+      var row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'track-row';
+      row.setAttribute('data-index', String(i));
+      row.innerHTML = '<span class="t-num"></span><span class="t-meta"><span class="t-name"></span><span class="t-artist"></span></span><span class="t-state"></span>';
+      row.querySelector('.t-num').textContent = String(i + 1).padStart(2, '0');
+      row.querySelector('.t-name').textContent = t.title;
+      row.querySelector('.t-artist').textContent = t.artist;
+      trackList.appendChild(row);
+      rows.push(row);
+    });
+  }
   if (!audio || !playBtn || !nameEl) return;
 
   var index = 0;
@@ -1839,7 +1879,7 @@ var quotes = [
   function loadSettings(){
     try {
       var raw = localStorage.getItem(SETTINGS_KEY);
-      if (!raw) return { volume: 1, muted: false, shuffle: false };
+      if (!raw) return { volume: 1, muted: false, shuffle: true };
       var p = JSON.parse(raw);
       return {
         volume: typeof p.volume === 'number' ? clamp01(p.volume) : 1,
@@ -1847,7 +1887,7 @@ var quotes = [
         shuffle: !!p.shuffle
       };
     } catch (err) {
-      return { volume: 1, muted: false, shuffle: false };
+      return { volume: 1, muted: false, shuffle: true };
     }
   }
   var settings = loadSettings();
@@ -1876,7 +1916,7 @@ var quotes = [
       row.classList.toggle('is-missing', isMissing);
       row.disabled = isMissing;
       var st = row.querySelector('.t-state');
-      if (st) st.textContent = isMissing ? 'file coming' : 'playing';
+      if (st) st.textContent = isMissing ? 'file coming' : (i === index ? 'playing' : 'play');
     });
   }
   function syncShuffle(){
@@ -2110,6 +2150,21 @@ var quotes = [
       preloadNextIfNeeded();
     });
   }
+
+  function openPlaylist(){
+    if (!playlistEl) return;
+    playlistEl.hidden = false;
+    if (playlistToggle) playlistToggle.setAttribute('aria-expanded', 'true');
+  }
+  function closePlaylistUI(){
+    if (!playlistEl) return;
+    playlistEl.hidden = true;
+    if (playlistToggle) playlistToggle.setAttribute('aria-expanded', 'false');
+  }
+  if (playlistToggle) playlistToggle.addEventListener('click', function(){
+    if (playlistEl && playlistEl.hidden) openPlaylist(); else closePlaylistUI();
+  });
+  if (closePlaylist) closePlaylist.addEventListener('click', closePlaylistUI);
 
   window.LunariaPlayer = {
     autoplayFirst: autoplayFirst,
