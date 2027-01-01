@@ -1112,6 +1112,7 @@ function startOfDay(date){
 
 (function daysCounter(){
   var today = startOfDay(new Date());
+  var LAUNCH_DATE = new Date(2026, 11, 16); // change this one line only (month 11 = December)
   var launchMidnight = startOfDay(LAUNCH_DATE);
   var dayNumber = Math.floor((today - launchMidnight) / 86400000) + 1;
   if (!isFinite(dayNumber)) dayNumber = 1;
@@ -2031,8 +2032,37 @@ var quotes = [
       syncPlayIcon();
     }
   }
+  var LAST_KEY = 'lunaria_last_track';
+  function randomStart(){
+    var last = -1;
+    try { var v = localStorage.getItem(LAST_KEY); if (v !== null) last = Number(v); } catch (err) {}
+    var n;
+    do { n = Math.floor(Math.random() * TRACKS.length); } while (TRACKS.length > 1 && n === last);
+    try { localStorage.setItem(LAST_KEY, String(n)); } catch (err) {}
+    return n;
+  }
+  /* Browsers only allow sound after a tap or key press. */
+  function playOnFirstTouch(){
+    var events = ['pointerup', 'touchend', 'keydown'];
+    function go(e){
+      events.forEach(function(n){ document.removeEventListener(n, go, true); });
+      if (e.target && e.target.closest && e.target.closest('.mini-player, .music-panel, .gate-overlay')) return;
+      if (audio.paused) tryPlay();
+    }
+    events.forEach(function(n){ document.addEventListener(n, go, true); });
+  }
+  /* Called during the Unlock tap itself, so strict phone browsers let the music start. */
+  function prime(){
+    try {
+      var p = audio.play();
+      if (p && p.catch) p.catch(function(){});
+      audio.pause();
+    } catch (err) {}
+  }
   function autoplayFirst(){
-    loadTrack(0, { play: true, advanceOnError: true });
+    wantPlaying = true;
+    advanceOnError = true;
+    tryPlay();
   }
   function goNext(){
     var n = findNextIndex();
@@ -2167,6 +2197,8 @@ var quotes = [
   if (closePlaylist) closePlaylist.addEventListener('click', closePlaylistUI);
 
   window.LunariaPlayer = {
+    prime: prime,
+    playOnFirstTouch: playOnFirstTouch,
     autoplayFirst: autoplayFirst,
     playIndex: function(i){ loadTrack(i, { play: true, advanceOnError: false }); },
     play: tryPlay,
@@ -2188,11 +2220,19 @@ var quotes = [
   };
 
   syncVolume();
+  index = randomStart();
   renderTrack();
-  audio.src = TRACKS[0].src;
+  audio.src = TRACKS[index].src;
   try { audio.load(); } catch (err) {}
   updateProgress();
   syncPlayIcon();
+
+  var alreadyUnlocked = false;
+  try { alreadyUnlocked = sessionStorage.getItem('lunaria_unlocked_v2') === '1'; } catch (err) {}
+  if (alreadyUnlocked) {
+    autoplayFirst();
+    playOnFirstTouch();
+  }
 })();
 
 (function streakCounter(){
@@ -2459,7 +2499,7 @@ var quotes = [
     'Your smile is the one I remember on hard days.',
     'You are someone’s whole sky, even tired.',
     'Everything you carry, you carry beautifully.',
-    'You are the playlist. All six songs, all yours.',
+    'You are the playlist. Every song in it, all yours.',
     'Nothing about you is nothing. Checked. Constant.',
     'Your presence is the gift; everything else is wrapping.',
     'You make ordinary days worth opening this page for.',
