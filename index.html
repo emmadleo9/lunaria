@@ -1089,11 +1089,8 @@ function startOfDay(date){
 })();
 
 (function daysCounter(){
-  const LAUNCH_DATE = "2026-12-16"; // change this one line only
-  var parts = LAUNCH_DATE.split('-');
-  var launch = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
   var today = startOfDay(new Date());
-  var launchMidnight = startOfDay(launch);
+  var launchMidnight = startOfDay(LAUNCH_DATE);
   var dayNumber = Math.floor((today - launchMidnight) / 86400000) + 1;
   if (!isFinite(dayNumber)) dayNumber = 1;
   var dayNumberEl = document.getElementById('day-number');
@@ -2144,7 +2141,7 @@ var quotes = [
 })();
 
 (function streakCounter(){
-  var STORAGE_KEY = 'lunaria_data_v2';
+  var STORAGE_KEY = 'lunaria_data_v3';
   var btn = document.getElementById('streak-btn');
   var streakEl = document.getElementById('streak-count');
   var totalEl = document.getElementById('total-count');
@@ -2289,7 +2286,7 @@ var quotes = [
   }
   function refreshFromStreak(){
     try {
-      var raw = localStorage.getItem('lunaria_data_v2');
+      var raw = localStorage.getItem('lunaria_data_v3') || localStorage.getItem('lunaria_data_v2');
       if (!raw) return;
       var s = JSON.parse(raw);
       if (s.streak >= 1) unlock('dayone');
