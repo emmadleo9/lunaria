@@ -565,12 +565,6 @@ try{if(sessionStorage.getItem('lunaria_unlocked_v2')==='1'){document.getElementB
     <p class="eyebrow">lunaria · a constant thing</p>
     <h2 class="screen-title" id="mood-title">How's your day today, Lunaria?</h2>
     <p class="screen-sub">pick the truest one — every path leads home</p>
-    <figure class="photo-card mood-photo">
-      <div class="photo-frame">
-        <span class="photo-fallback">assets/lunaria-main.jpg</span>
-        <img class="photo-img" src="assets/lunaria-main.jpg" alt="Lunaria" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')">
-      </div>
-    </figure>
     <div class="mood-menu screen-menu">
       <button type="button" class="btn-blue" id="mood-nothing-btn"><span class="mood-btn-title">Nothing</span><span class="mood-btn-sub">I feel like nothing today</span></button>
       <button type="button" class="btn-blue" id="mood-angry-btn"><span class="mood-btn-title">Bad day angry</span><span class="mood-btn-sub">I'm having a bad day, I'm angry</span></button>
@@ -584,14 +578,8 @@ try{if(sessionStorage.getItem('lunaria_unlocked_v2')==='1'){document.getElementB
   <div class="screen-inner">
     <p class="eyebrow">for the hard days</p>
     <h2 class="screen-title" id="nothing-title" style="font-size:clamp(2.1rem,9vw,3rem)">Breathe with me</h2>
-    <figure class="photo-card path-photo">
-      <h3>Hey Lunaria. Breathe first.</h3>
-      <p class="smile1-text">Keep smiling like this. Think of Emmad, just smile like this, Lunaria.</p>
-      <div class="photo-frame" style="margin-top:16px">
-        <span class="photo-fallback">assets/lunaria-smile-1.jpg</span>
-        <img class="photo-img" src="assets/lunaria-smile-1.jpg" alt="Lunaria" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')">
-      </div>
-    </figure>
+    <h3>Hey Lunaria. Breathe first.</h3>
+    <p class="smile1-text">Keep smiling like this. Think of Emmad, just smile like this, Lunaria.</p>
     <div class="bad-day-panel open" id="bad-day-panel">
       <div class="breathe-circle" aria-hidden="true"></div>
       <p class="breathe-label" id="breathe-label" aria-live="polite">breathe in…</p>
@@ -604,13 +592,6 @@ try{if(sessionStorage.getItem('lunaria_unlocked_v2')==='1'){document.getElementB
       </ul>
     </div>
     <div id="quote-slot-nothing"></div>
-    <figure class="photo-card path-photo">
-      <div class="photo-frame">
-        <span class="photo-fallback">assets/lunaria-smile-2.jpg</span>
-        <img class="photo-img" src="assets/lunaria-smile-2.jpg" alt="Lunaria" loading="lazy" decoding="async" onerror="this.classList.add('img-missing')">
-      </div>
-      <figcaption class="photo-caption">This smile. This is the one I remember.</figcaption>
-    </figure>
     <div class="path-actions"><button type="button" class="btn-blue" id="nothing-home-btn">Take me home</button></div>
   </div>
 </section>
