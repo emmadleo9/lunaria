@@ -1131,7 +1131,7 @@ function startOfDay(date){
 
 (function daysCounter(){
   var today = startOfDay(new Date());
-  var LAUNCH_DATE = new Date(2026, 11, 16); // change this one line only (month 11 = December)
+  var LAUNCH_DATE = new Date(2027, 0, 1); // change this one line only (month 0 = January)
   var launchMidnight = startOfDay(LAUNCH_DATE);
   var dayNumber = Math.floor((today - launchMidnight) / 86400000) + 1;
   if (!isFinite(dayNumber)) dayNumber = 1;
